@@ -2,6 +2,11 @@ import { z } from "zod";
 import { type OcppCall, OcppCallResult, OcppIncoming } from "../../ocppMessage";
 import type { VCP } from "../../vcp";
 import { IdTokenTypeSchema, StatusInfoTypeSchema } from "./_common";
+import { notifyEventOcppOutgoing } from "./notifyEvent";
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 const ReserveNowReqSchema = z.object({
   id: z.number().int(),
@@ -65,14 +70,72 @@ class ReserveNowOcppIncoming extends OcppIncoming<
 > {
   reqHandler = async (
     vcp: VCP,
-    call: OcppCall<z.infer<ReserveNowReqType>>,
+    call: OcppCall<z.infer<ReserveNowReqType>>
   ): Promise<void> => {
-    vcp.respond(this.response(call, { status: "Accepted" }));
+
+    vcp.respond(
+      this.response(call, {
+        status: "Accepted",
+      })
+    );
+
+    await sleep(5001);
+
+    // send a NotifyEventRequest with trigger = Delta for component.name = "Connector"
+    // and the EVSE number in evse.id and the connector number in evse.connectorId, variable = "AvailabilityState" and actualValue = "Reserved".
+    const timestamp = new Date().toISOString();
+    const evseId = call.payload.evseId ?? 1;
+
+    vcp.send(
+      notifyEventOcppOutgoing.request({
+        generatedAt: timestamp,
+        tbc: false,
+        seqNo: 0,
+        eventData: [
+          {
+            eventId: Math.floor(Math.random() * 1000000),
+            timestamp,
+            trigger: "Delta",
+            actualValue: "Reserved",
+            eventNotificationType: "PreconfiguredMonitor",
+            component: {
+              name: "Connector",
+              evse: {
+                id: evseId,
+                connectorId: 1,
+              },
+            },
+            variable: {
+              name: "AvailabilityState",
+            },
+          },
+          {
+            eventId: Math.floor(Math.random() * 1000001),
+            timestamp,
+            trigger: "Delta",
+            actualValue: "Reserved",
+            eventNotificationType: "PreconfiguredMonitor",
+            component: {
+              name: "Connector",
+              evse: {
+                id: evseId,
+                connectorId: 2,
+              },
+            },
+            variable: {
+              name: "AvailabilityState",
+            },
+          },
+        ],
+      })
+    );
+
+    
   };
 }
 
 export const reserveNowOcppIncoming = new ReserveNowOcppIncoming(
   "ReserveNow",
   ReserveNowReqSchema,
-  ReserveNowResSchema,
+  ReserveNowResSchema
 );

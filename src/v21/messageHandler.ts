@@ -14,6 +14,7 @@ import { authorizeOcppOutgoing } from "./messages/authorize";
 import { batterySwapOcppOutgoing } from "./messages/batterySwap";
 import { bootNotificationOcppOutgoing } from "./messages/bootNotification";
 import { certificateSignedOcppIncoming } from "./messages/certificateSigned";
+import { cancelReservationOcppIncoming } from "./messages/cancelReservation";
 import { changeAvailabilityOcppIncoming } from "./messages/changeAvailability";
 import { changeTransactionTariffOcppIncoming } from "./messages/changeTransactionTariff";
 import { clearCacheOcppIncoming } from "./messages/clearCache";
@@ -111,7 +112,7 @@ export const ocppIncomingMessages: {
 } = {
   AdjustPeriodicEventStream: adjustPeriodicEventStreamOcppIncoming,
   AFRRSignal: afrrSignalOcppIncoming,
-  CancelReservation: changeAvailabilityOcppIncoming,
+  CancelReservation: cancelReservationOcppIncoming,
   ChangeAvailability: changeAvailabilityOcppIncoming,
   ChangeTransactionTariff: changeTransactionTariffOcppIncoming,
   CertificateSigned: certificateSignedOcppIncoming,
